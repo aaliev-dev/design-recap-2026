@@ -194,12 +194,6 @@ footer{max-width:1220px;margin:60px auto 0;padding:28px 22px 50px;color:var(--mu
 .hsticker b{font-size:22px;font-weight:900;color:#fff;letter-spacing:-.02em}
 .hsticker:nth-child(2){animation-delay:-1.3s} .hsticker:nth-child(3){animation-delay:-2.6s} .hsticker:nth-child(4){animation-delay:-3.9s}
 @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
-.dots-card{margin-top:6px;padding:26px;border-radius:24px;background:linear-gradient(160deg,rgba(182,255,90,.09),rgba(63,227,255,.06) 45%,rgba(255,79,216,.08));border:1px solid var(--line);position:relative;overflow:hidden}
-.dots-top h3{margin:0 0 4px;font-size:24px;letter-spacing:-.01em}
-.dots-top p{margin:0 0 8px;color:var(--muted);font-size:14px}
-#dotsCanvas{width:100%;height:auto;display:block;max-height:420px;margin:0 auto}
-.dots-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.dots-shuffle{cursor:pointer;font:inherit;font-weight:800;color:#070313;background:linear-gradient(90deg,var(--lime),var(--cyan));border:0;border-radius:99px;padding:9px 18px}
 .team-head{margin:0 0 14px}
 .team-head h3{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}
 .team-head p{margin:0;color:var(--muted);font-size:14px}
@@ -303,13 +297,6 @@ footer{max-width:1220px;margin:60px auto 0;padding:28px 22px 50px;color:var(--mu
     <h2>Чем занималась команда</h2>
     <p>Восемь цифр, которые задают тон всему рекапу. Ниже — подробности по каждому источнику.</p></div>
   <div class="kpis"><div class="kpi reveal"><div class="kpi-num" style="--accent:#ff4fd8"><span class="num" data-target="1887">1 887</span></div><div class="kpi-label">задач создано</div><div class="kpi-note">на дизайн-борде AdGuard</div></div><div class="kpi reveal"><div class="kpi-num" style="--accent:#8a6cff"><span class="num" data-target="1662">1 662</span></div><div class="kpi-label">задач закрыто</div><div class="kpi-note">1491 — с резолюцией Done/Fixed</div></div><div class="kpi reveal"><div class="kpi-num" style="--accent:#3fe3ff"><span class="num" data-target="1427">1 427</span></div><div class="kpi-label">ревью в FigBucket</div><div class="kpi-note">69.7% с отметками ревьюеров</div></div><div class="kpi reveal"><div class="kpi-num" style="--accent:#b6ff5a"><span class="num" data-target="28147">28 147</span></div><div class="kpi-label">сообщений в Slack</div><div class="kpi-note">включая ответы в тредах</div></div><div class="kpi reveal"><div class="kpi-num" style="--accent:#ffd447"><span class="num" data-target="178">178</span></div><div class="kpi-label">PR в GitHub</div><div class="kpi-note">159 принято в master</div></div><div class="kpi reveal"><div class="kpi-num" style="--accent:#ff7a59"><span class="num" data-target="147">147</span></div><div class="kpi-label">файлов Figma</div><div class="kpi-note">1637 комментариев за год</div></div><div class="kpi reveal"><div class="kpi-num" style="--accent:#59d8ff"><span class="num" data-target="2928">2 928</span></div><div class="kpi-label">ревью-апрувов</div><div class="kpi-note">финальных статусов Approved в FigBucket</div></div><div class="kpi reveal"><div class="kpi-num" style="--accent:#c084fc"><span class="num" data-target="12">12</span></div><div class="kpi-label">человек в команде</div><div class="kpi-note">дизайнеры и лид — ядро команды</div></div></div>
-  <div class="dots-card reveal">
-    <div class="dots-top"><h3>Год в точках</h3>
-      <p>Каждая точка — одна задача, закрытая на дизайн-борде в 2026 году. Всего 1 662.</p></div>
-    <canvas id="dotsCanvas" aria-label="Точки, складывающиеся в 2026 год"></canvas>
-    <div class="dots-foot"><span>1 точка = 1 закрытая задача</span>
-      <button class="dots-shuffle" id="dotsShuffle" type="button">Перемешать</button></div>
-  </div>
 </section>
 
 
@@ -567,90 +554,6 @@ document.querySelectorAll('.filter-btn').forEach((btn) => {
   });
 });
 
-
-// --- год в точках (canvas) ---
-(function () {
-  var cv = document.getElementById('dotsCanvas');
-  if (!cv) return;
-  var ctx = cv.getContext('2d');
-  var W = 1000, H = 380, N = 1662;
-  var dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
-  var off = document.createElement('canvas'); off.width = W; off.height = H;
-  var octx = off.getContext('2d');
-  octx.fillStyle = '#fff';
-  octx.font = '900 330px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
-  octx.textAlign = 'center'; octx.textBaseline = 'middle';
-  octx.fillText('2026', W / 2, H / 2 + 8);
-  var img = octx.getImageData(0, 0, W, H).data;
-  var mask = [];
-  for (var y = 6; y < H - 6; y += 4) {
-    for (var x = 6; x < W - 6; x += 4) {
-      if (img[(y * W + x) * 4 + 3] > 120) mask.push([x, y]);
-    }
-  }
-  for (var i = mask.length - 1; i > 0; i--) {
-    var jj = Math.floor(Math.random() * (i + 1));
-    var tmp = mask[i]; mask[i] = mask[jj]; mask[jj] = tmp;
-  }
-  var colors = ['#b6ff5a', '#3fe3ff', '#ff4fd8', '#ffd447', '#ffffff'];
-  var dots = [];
-  for (var k = 0; k < N; k++) {
-    var mp = mask[k % mask.length];
-    dots.push({
-      tx: mp[0] + (Math.random() - .5) * 3, ty: mp[1] + (Math.random() - .5) * 3,
-      sx: Math.random() * W, sy: Math.random() * H,
-      r: 1.2 + Math.random() * 1.6,
-      c: colors[Math.floor(Math.random() * colors.length)],
-      delay: Math.random() * 900, dur: 1000 + Math.random() * 700,
-      ph: Math.random() * Math.PI * 2
-    });
-  }
-  var start = 0, visible = false, raf = null;
-  function ease(t) { return 1 - Math.pow(1 - t, 3); }
-  function draw(now) {
-    if (!start) start = now;
-    ctx.clearRect(0, 0, W, H);
-    var t = now - start;
-    for (var d = 0; d < dots.length; d++) {
-      var q = dots[d];
-      var p = Math.max(0, Math.min(1, (t - q.delay) / q.dur));
-      var e = ease(p);
-      var x = q.sx + (q.tx - q.sx) * e;
-      var y = q.sy + (q.ty - q.sy) * e;
-      ctx.globalAlpha = p >= 1 ? 0.72 + 0.28 * Math.sin(t / 700 + q.ph) : 1;
-      ctx.fillStyle = q.c;
-      ctx.beginPath(); ctx.arc(x, y, q.r, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    if (visible) raf = requestAnimationFrame(draw);
-  }
-  function kick() {
-    start = 0;
-    if (raf) cancelAnimationFrame(raf);
-    visible = true; raf = requestAnimationFrame(draw);
-  }
-  var dio = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (e.isIntersecting) {
-        visible = true;
-        if (!start && !raf) kick();
-        else if (!raf) raf = requestAnimationFrame(draw);
-      } else {
-        visible = false;
-        if (raf) { cancelAnimationFrame(raf); raf = null; }
-      }
-    });
-  }, { threshold: 0.15 });
-  dio.observe(cv);
-  var shuffleBtn = document.getElementById('dotsShuffle');
-  if (shuffleBtn) shuffleBtn.addEventListener('click', function () {
-    dots.forEach(function (q) {
-      q.sx = Math.random() * W; q.sy = Math.random() * H; q.delay = Math.random() * 600;
-    });
-    kick();
-  });
-})();
 
 // --- карточки людей ---
 var TEAM = [{"name": "Эльвина", "tagline": "Двигатель Jira: 213 закрытых задач, 210 веток FigBucket и 122 задачи AdGuard Mail.", "jira": 213, "branches": 210, "approved": 134, "slack": 40, "figma": 49, "prs": 0, "ghReviews": 0, "awards": [{"title": "Двигатель Jira", "emoji": "🛠"}, {"title": "Художник веток FigBucket", "emoji": "🌿"}]}, {"name": "Соня", "tagline": "Ревьюит больше всех: 276 финальных Approved в FigBucket и 202 закрытые задачи в Jira.", "jira": 202, "branches": 193, "approved": 276, "slack": 142, "figma": 193, "prs": 23, "ghReviews": 338, "awards": [{"title": "Главный ревьюер FigBucket", "emoji": "👑"}]}, {"name": "Стефан", "tagline": "Закрыл рекордный марафон года: AG-10767 шёл 1819 дней, всего 201 задача.", "jira": 201, "branches": 134, "approved": 68, "slack": 104, "figma": 19, "prs": 0, "ghReviews": 0, "awards": [{"title": "Марафон года", "emoji": "🐢"}]}, {"name": "Аня", "tagline": "Главный дизайнер приложений: 188 задач AdGuard Products, 153 ветки FigBucket, 127 комментариев Figma.", "jira": 196, "branches": 153, "approved": 114, "slack": 88, "figma": 127, "prs": 2, "ghReviews": 23, "awards": [{"title": "Главный по приложениям AdGuard", "emoji": "🧩"}]}, {"name": "Алихан", "tagline": "Больше всех пишет и ревьюит: 211 сообщений в Slack, 536 комментариев в Figma, 513 ревью в GitHub.", "jira": 154, "branches": 57, "approved": 270, "slack": 211, "figma": 536, "prs": 136, "ghReviews": 513, "awards": [{"title": "Самый жаркий PR", "emoji": "🔥"}, {"title": "Душа Slack", "emoji": "💬"}, {"title": "Голос Figma", "emoji": "🎨"}, {"title": "Главный ревьюер GitHub", "emoji": "👀"}, {"title": "Крупнейший PR года", "emoji": "📦"}]}, {"name": "Наталья", "tagline": "Главный по AdGuard Web: 96 из 302 закрытых задач проекта и 164 Approved без единого Need changes.", "jira": 151, "branches": 90, "approved": 164, "slack": 92, "figma": 9, "prs": 0, "ghReviews": 0, "awards": [{"title": "Главный по AdGuard Web", "emoji": "🌐"}]}, {"name": "Дмитрий", "tagline": "Главный по AdGuard Wallet: 133 из 168 закрытых задач проекта.", "jira": 137, "branches": 101, "approved": 84, "slack": 35, "figma": 121, "prs": 4, "ghReviews": 67, "awards": [{"title": "Главный по AdGuard Wallet", "emoji": "👛"}]}, {"name": "Николай", "tagline": "Главный по AdGuard DNS: 71 из 165 закрытых задач проекта.", "jira": 116, "branches": 0, "approved": 65, "slack": 59, "figma": 30, "prs": 0, "ghReviews": 0, "awards": [{"title": "Главный по AdGuard DNS", "emoji": "🏠"}]}, {"name": "Юля", "tagline": "Снайпер апрувов: 215 отметок Approved из 215 — ни одного Need changes.", "jira": 110, "branches": 138, "approved": 215, "slack": 44, "figma": 18, "prs": 10, "ghReviews": 64, "awards": [{"title": "Снайпер апрувов", "emoji": "🎯"}]}, {"name": "Алла", "tagline": "Иллюстратор года: 35 задач с иллюстрациями, картинками и листингами.", "jira": 72, "branches": 83, "approved": 19, "slack": 33, "figma": 17, "prs": 2, "ghReviews": 37, "awards": [{"title": "Иллюстратор года", "emoji": "🖼"}]}, {"name": "Светислав", "tagline": "23 закрытые задачи и PR #98 — структура комментариев агента в Figma.", "jira": 23, "branches": 34, "approved": 14, "slack": 6, "figma": 2, "prs": 1, "ghReviews": 1, "awards": []}, {"name": "Анастасия", "tagline": "8 закрытых задач: экраны чекаута и покупки AdGuard DNS и ревью DNS 2.26.", "jira": 8, "branches": 11, "approved": 3, "slack": 0, "figma": 0, "prs": 0, "ghReviews": 1, "awards": []}];
